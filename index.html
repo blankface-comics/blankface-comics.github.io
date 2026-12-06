@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BlankFace and the Bionic Burrito | Official Comic HQ</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Three.js for Interactive 3D Translucent BlankFace -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- Comic Book Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bangers&family=Comic+Neue:wght@700&family=Patrick+Hand&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Base Comic Typography & Bright Sky-Blue Halftone Background */
+    body {
+      font-family: 'Patrick Hand', 'Comic Neue', cursive, sans-serif;
+      background-color: #bae6fd;
+      background-image:
+        radial-gradient(rgba(2, 132, 199, 0.22) 1.75px, transparent 1.75px),
+        linear-gradient(180deg, #7dd3fc 0%, #e0f2fe 45%, #bae6fd 100%);
+      background-size: 20px 20px, 100% 100%;
+      color: #111111;
+      overflow-x: hidden;
+    }
+
+    .font-comic-title {
+      font-family: 'Bangers', cursive;
+      letter-spacing: 0.06em;
+    }
+
+    /* Crisp Hand-Inked Comic Borders & Chunky Offset Shadows */
+    .comic-box {
+      border: 4px solid #111111;
+      box-shadow: 6px 6px 0px #111111;
+      border-radius: 1.25rem;
+    }
+
+    .comic-card {
+      border: 3px solid #111111;
+      box-shadow: 4px 4px 0px #111111;
+      border-radius: 1rem;
+    }
+
+    .comic-btn {
+      border: 4px solid #111111;
+      box-shadow: 6px 6px 0px #111111;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .comic-btn:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 8px 8px 0px #111111;
+    }
+
+    .comic-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 2px 2px 0px #111111;
+    }
+
+    /* Speech Bubble with Pointer Tail */
+    .speech-bubble {
+      position: relative;
+      border: 4px solid #111111;
+      box-shadow: 6px 6px 0px #111111;
+      border-radius: 1.5rem;
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 16px solid transparent;
+      border-right: 16px solid transparent;
+      border-top: 22px solid #111111;
+    }
+
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      bottom: -16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 12px solid transparent;
+      border-right: 12px solid transparent;
+      border-top: 18px solid #fef08a;
+      z-index: 2;
+    }
+
+    /* Book Cover Hover Tilt */
+    .book-cover-frame {
+      border: 4px solid #111111;
+      box-shadow: 8px 8px 0px #111111;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+    }
+
+    .book-cover-frame:hover {
+      transform: rotate(-1.2deg) scale(1.02);
+      box-shadow: 12px 12px 0px #111111;
+    }
+
+    /* Interactive 3D Canvas Cursor */
+    #BlankFace-3d-container {
+      cursor: grab;
+      touch-action: none;
+    }
+    #BlankFace-3d-container:active {
+      cursor: grabbing;
+    }
+
+    /* Speech Bubble Pop Animation */
+    @keyframes bubblePop {
+      0% { transform: scale(0.92); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+
+    .bubble-pop {
+      animation: bubblePop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes popBurst {
+      0% { transform: scale(0.3) rotate(-10deg); opacity: 0; }
+      50% { transform: scale(1.12) rotate(3deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-2deg); opacity: 1; }
+    }
+
+    .action-burst {
+      animation: popBurst 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+  <!-- Main Comic Page Container -->
+  <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-16">
+
+    <!-- 1. Top Comic Header Banner -->
+    <header class="text-center mb-8 sm:mb-10">
+      <div class="inline-block bg-yellow-300 comic-box px-6 py-2.5 sm:px-10 sm:py-3.5 -rotate-1">
+        <h1 class="font-comic-title text-4xl sm:text-5xl md:text-6xl text-blue-700 drop-shadow-[2px_2px_0px_#ffffff]">
+          BlankFace COMICS HQ!
+        </h1>
+      </div>
+    </header>
+
+    <!-- 2. Top Hero Section (2-Column Grid on desktop, stacked on mobile) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start mb-12 lg:mb-14">
+
+      <!-- LEFT COLUMN: External MD Speech Bubble + Interactive 3D Three.js BlankFace -->
+      <div class="lg:col-span-5 flex flex-col items-center">
+
+        <!-- Speech Bubble (Quotes loaded from quotes.md) -->
+        <div id="speech-bubble-box" class="speech-bubble bg-yellow-200 px-5 py-4 w-full max-w-sm mb-5 text-center">
+          <p id="BlankFace-speech" class="text-xl sm:text-2xl font-bold leading-snug text-gray-900">
+            Check out the Pre-order button to reserve Issue #1!
+          </p>
+          <span class="block text-xs uppercase tracking-wider font-bold text-amber-800 mt-2">
+            ★ Click the button below to talk! ★
+          </span>
+        </div>
+
+        <!-- 3D Translucent Cube BlankFace Canvas Container -->
+        <div class="w-full max-w-xs sm:max-w-sm flex flex-col items-center">
+          <div
+            id="BlankFace-3d-container"
+            class="w-full h-72 sm:h-80 relative select-none"
+            aria-label="Interactive 3D BlankFace cube — drag to spin"
+          ></div>
+          <p class="text-sm font-bold text-sky-900 bg-white/80 border-2 border-black px-3 py-0.5 rounded-full shadow-[2px_2px_0px_#111] -mt-2 mb-4">
+            🔄 Drag to spin 3D BlankFace!
+          </p>
+        </div>
+
+        <!-- "TALK TO BlankFace!" Button -->
+        <button
+          id="talk-btn"
+          type="button"
+          class="comic-btn bg-sky-400 hover:bg-sky-300 text-gray-900 font-comic-title text-2xl px-8 py-2.5 rounded-full tracking-wider cursor-pointer"
+        >
+          💬 TALK TO BlankFace!
+        </button>
+      </div>
+
+      <!-- RIGHT COLUMN: Book Cover (img/cover.jpg) & Pre-Order Button -->
+      <div class="lg:col-span-7 flex flex-col items-center">
+
+        <!-- Comic Book Cover Frame -->
+        <div
+          id="cover-trigger"
+          role="button"
+          tabindex="0"
+          aria-label="Click to zoom book cover and open sample gallery"
+          class="book-cover-frame bg-white rounded-2xl overflow-hidden max-w-sm sm:max-w-md w-full cursor-zoom-in relative group"
+        >
+          <img
+            id="main-cover-img"
+            src="img/cover.jpg"
+            alt="BlankFace and the Bionic Burrito Cover"
+            class="w-full h-auto block object-cover"
+          />
+          <!-- Graceful Comic Fallback if img/cover.jpg is not uploaded yet -->
+          <div
+            id="cover-fallback"
+            class="hidden w-full aspect-[3/4] bg-gradient-to-b from-sky-300 via-sky-200 to-yellow-100 p-6 flex-col items-center justify-center text-center"
+          >
+            <div class="bg-yellow-300 border-4 border-black px-4 py-1.5 rounded-xl shadow-[4px_4px_0px_#111] -rotate-2 mb-4">
+              <span class="font-comic-title text-2xl sm:text-3xl text-red-600">ISSUE #1 COVER</span>
+            </div>
+            <h2 class="font-comic-title text-4xl sm:text-5xl text-blue-800 drop-shadow-[2px_2px_0px_#fff] mb-3">
+              BlankFace and the Bionic Burrito
+            </h2>
+            <p class="text-base sm:text-lg font-bold text-gray-800 bg-white border-3 border-black px-4 py-2 rounded-xl shadow-[3px_3px_0px_#111]">
+              Upload your cover image to:<br />
+              <code class="text-red-600 font-mono text-sm sm:text-base">img/cover.jpg</code>
+            </p>
+          </div>
+
+          <!-- Zoom & Gallery Badge -->
+          <div class="absolute bottom-3 right-3 bg-yellow-300 border-3 border-black px-3.5 py-1 rounded-full text-sm sm:text-base font-bold shadow-[3px_3px_0px_#111] opacity-95 group-hover:opacity-100">
+            🔍 Click to Zoom &amp; Gallery
+          </div>
+        </div>
+
+        <!-- Pre-Order Button -->
+        <button
+          id="preorder-open-btn"
+          type="button"
+          class="comic-btn mt-6 bg-red-500 hover:bg-orange-500 text-white font-comic-title text-2xl sm:text-3xl px-10 py-3 rounded-full tracking-wider cursor-pointer"
+        >
+          🚀 PRE-ORDER ISSUE #1!
+        </button>
+        <p class="mt-2.5 text-base sm:text-lg font-bold text-gray-800 text-center">
+          Reserve your copy and have some fun with BlankFace!
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. Full-Width "About the Company" Section (6 Creator Cards) -->
+    <section class="w-full mb-12 lg:mb-14">
+      <div class="comic-box bg-white p-6 sm:p-8 lg:p-10 w-full">
+        <div class="inline-block bg-lime-300 border-3 border-black px-4 py-1 rounded-full font-comic-title text-lg sm:text-xl shadow-[3px_3px_0px_#111] mb-4 -rotate-1">
+          ★ BEHIND THE COMIC ★
+        </div>
+
+        <h2 class="font-comic-title text-3xl sm:text-4xl lg:text-5xl text-gray-900 mb-3">
+          ABOUT THE COMPANY &amp; THE CREATORS!!
+        </h2>
+
+        <p class="text-lg sm:text-xl text-gray-800 leading-relaxed mb-7 max-w-4xl">
+          Welcome to <strong>BlankFace Comics</strong> - an epic kid-powered comic studio founded by friends with big imaginations, lots of markers, and a serious love for giant bionic burritos!
+        </p>
+
+        <!-- 6 Creator Cards (3-col x 2-row on desktop, 2-col on tablet, 1-col on mobile) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- 1. CALVIN -->
+          <div class="comic-card p-5 bg-sky-100">
+            <span class="inline-block bg-blue-500 text-white text-xs font-bold uppercase px-3 py-1 rounded-full border-2 border-black mb-2">
+              🎨 Coloring Artist
+            </span>
+            <h3 class="font-comic-title text-2xl sm:text-3xl text-gray-900">CALVIN</h3>
+            <p class="text-base sm:text-lg text-gray-800 mt-1">
+              Chief coloring officer of all the wild comic actions.
+            </p>
+          </div>
+
+          <!-- 2. CALLUM -->
+          <div class="comic-card p-5 bg-yellow-100">
+            <span class="inline-block bg-amber-500 text-white text-xs font-bold uppercase px-3 py-1 rounded-full border-2 border-black mb-2">
+              🌯 Sketching Artist
+            </span>
+            <h3 class="font-comic-title text-2xl sm:text-3xl text-gray-900">CALLUM</h3>
+            <p class="text-base sm:text-lg text-gray-800 mt-1">
+              Chief designer of bionic gadgets, and epic stories!
+            </p>
+          </div>
+
+          <!-- 3. ZIA -->
+          <div class="comic-card p-5 bg-rose-100">
+            <span class="inline-block bg-rose-500 text-white text-xs font-bold uppercase px-3 py-1 rounded-full border-2 border-black mb-2">
+              ✏️ Legal
+            </span>
+            <h3 class="font-comic-title text-2xl sm:text-3xl text-gray-900">ZIA</h3>
+            <p class="text-base sm:text-lg text-gray-800 mt-1">
+              Mastermind of keeping the business on track.
+            </p>
+          </div>
+
+          <!-- 4. ELLIOTT -->
+          <div class="comic-card p-5 bg-lime-100">
+            <span class="inline-block bg-emerald-600 text-white text-xs font-bold uppercase px-3 py-1 rounded-full border-2 border-black mb-2">
+              💡 Merchandise Manager
+            </span>
+            <h3 class="font-comic-title text-2xl sm:text-3xl text-gray-900">ELLIOTT</h3>
+            <p class="text-base sm:text-lg text-gray-800 mt-1">
+              The man who tries to get BlankFace on your face!
+            </p>
+          </div>
+
+          <!-- 5. ADAM -->
+          <div class="comic-card p-5 bg-purple-100">
+            <span class="inline-block bg-purple-600 text-white text-xs font-bold uppercase px-3 py-1 rounded-full border-2 border-black mb-2">
+              ⚡ Supply & Support
+            </span>
+            <h3 class="font-comic-title text-2xl sm:text-3xl text-gray-900">ADAM/the Platypus</h3>
+            <p class="text-base sm:text-lg text-gray-800 mt-1">
+              Whenever you need help with supplies call Adam! Also knows as the Platypus!
+            </p>
+          </div>
+
+          <!-- 6. CHRISTOPHER -->
+          <div class="comic-card p-5 bg-orange-100">
+            <span class="inline-block bg-orange-500 text-white text-xs font-bold uppercase px-3 py-1 rounded-full border-2 border-black mb-2">
+              💥 Helper
+            </span>
+            <h3 class="font-comic-title text-2xl sm:text-3xl text-gray-900">CHRISTOPHER</h3>
+            <p class="text-base sm:text-lg text-gray-800 mt-1">
+              Master helper with everything the team needs.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Full-Width "Where to Contact Us By:" Section -->
+    <section class="w-full">
+      <div class="comic-box bg-slate-300 p-6 sm:p-8 lg:p-10 w-full">
+        <h2 class="font-comic-title text-3xl sm:text-4xl lg:text-5xl text-gray-900 mb-2">
+          ☁️ WHERE TO CONTACT US BY:
+        </h2>
+        <p class="text-lg sm:text-xl text-gray-800 mb-6">
+          Got a question, a cool character idea, fan mail, or want to pre-order Issue #1? Drop us a note below!
+        </p>
+
+        <!-- Unified Contact / Pre-Order Form (Defaults to 0 copies) -->
+        <form id="fanmail-form" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="fan-name" class="block font-bold text-base text-gray-900 mb-1">Your Name</label>
+              <input
+                type="text"
+                id="fan-name"
+                required
+                placeholder="Your Name"
+                class="w-full px-4 py-3 rounded-xl border-3 border-black bg-white text-lg focus:outline-none focus:ring-4 focus:ring-yellow-300"
+              />
+            </div>
+            <div>
+              <label for="fan-email" class="block font-bold text-base text-gray-900 mb-1">Parent or Reader Email</label>
+              <input
+                type="email"
+                id="fan-email"
+                required
+                placeholder="Parent or Reader Email"
+                class="w-full px-4 py-3 rounded-xl border-3 border-black bg-white text-lg focus:outline-none focus:ring-4 focus:ring-yellow-300"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="fan-copies" class="block font-bold text-base text-gray-900 mb-1">
+              Pre-Order Issue #1? / Number of Copies
+            </label>
+            <select
+              id="fan-copies"
+              class="w-full px-4 py-3 rounded-xl border-3 border-black bg-white text-lg focus:outline-none focus:ring-4 focus:ring-yellow-300"
+            >
+              <option value="0 - No order yet (still thinking / just saying hi!)" selected>
+                0 - No order yet (still thinking / just saying hi!)
+              </option>
+              <option value="1 Copy">1 Copy</option>
+              <option value="2 Copies">2 Copies</option>
+              <option value="3 Copies">3 Copies</option>
+              <option value="4+ Copies">4+ Copies</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="fan-message" class="block font-bold text-base text-gray-900 mb-1">
+              Message / Fan Mail / Notes
+            </label>
+            <textarea
+              id="fan-message"
+              rows="4"
+              placeholder="Write your fan mail, comic idea, or order notes here..."
+              class="w-full px-4 py-3 rounded-xl border-3 border-black bg-white text-lg focus:outline-none focus:ring-4 focus:ring-yellow-300"
+            ></textarea>
+          </div>
+
+          <button
+            type="submit"
+            class="comic-btn bg-yellow-300 hover:bg-yellow-200 text-gray-900 font-comic-title text-2xl px-8 py-2.5 rounded-full cursor-pointer"
+          >
+            ✉️ SEND MESSAGE!
+          </button>
+        </form>
+
+        <!-- Fan Mail Confirmation Box -->
+        <div
+          id="fanmail-success"
+          class="hidden mt-5 bg-lime-200 border-3 border-black rounded-xl p-4 font-bold text-lg text-gray-900 shadow-[4px_4px_0px_#111]"
+        >
+          🎉 WHOOSH! Your message has been zoomed over to the BlankFace Comics team! Thanks for writing!
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Clean, Simple Footer -->
+  <footer class="text-center py-5 text-sm sm:text-base font-bold text-sky-950/80">
+    © 2026 BlankFace Comics
+  </footer>
+
+  <!-- MODAL 1: Interactive 3-Slide Lightbox Image Gallery -->
+  <div
+    id="lightbox-modal"
+    class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Comic Cover and Sample Pages Gallery"
+  >
+    <div class="relative w-full max-w-[95vw] flex flex-col items-center">
+      <!-- Top Bar: Caption on Left, Slide Counter + Close Button Side-by-Side on Right -->
+      <div class="flex items-center justify-between gap-3 w-full max-w-4xl mb-3 px-1">
+        <span id="gallery-caption" class="bg-yellow-300 border-3 border-black px-3 sm:px-4 py-1 rounded-full font-comic-title text-base sm:text-xl text-gray-900 shadow-[3px_3px_0px_#111] truncate">
+          Book Cover: Blankface and the Bionic Burrito
+        </span>
+        <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+          <span id="gallery-counter" class="bg-white border-3 border-black px-3 py-1 rounded-full font-comic-title text-base sm:text-lg text-gray-900 shadow-[3px_3px_0px_#111]">
+            1 / 3
+          </span>
+          <button
+            id="lightbox-close"
+            type="button"
+            aria-label="Close gallery"
+            class="comic-btn bg-yellow-300 text-gray-900 font-comic-title text-xl sm:text-2xl w-10 h-10 sm:w-11 sm:h-11 rounded-full flex items-center justify-center cursor-pointer"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- Gallery Image Viewport with Left / Right Arrows -->
+      <div class="relative flex items-center justify-center gap-2 sm:gap-4 w-full">
+        <!-- Previous Slide Button -->
+        <button
+          id="gallery-prev"
+          type="button"
+          aria-label="Previous image"
+          class="comic-btn shrink-0 bg-sky-400 hover:bg-sky-300 text-gray-900 font-comic-title text-xl sm:text-3xl w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center cursor-pointer"
+        >
+          ◀
+        </button>
+
+        <!-- Responsive Image & Graceful Fallback Frame (Scales with Viewport) -->
+        <div class="comic-box bg-white overflow-hidden flex items-center justify-center max-w-[74vw] sm:max-w-[80vw] max-h-[82vh]">
+          <img
+            id="gallery-img"
+            src="img/cover.jpg"
+            alt="Comic Gallery Image"
+            class="block max-h-[80vh] max-w-full w-auto h-auto object-contain"
+          />
+          <div
+            id="gallery-fallback"
+            class="hidden w-[70vw] sm:w-[420px] aspect-[3/4] max-h-[80vh] bg-gradient-to-b from-sky-200 via-white to-yellow-100 p-8 flex-col items-center justify-center text-center"
+          >
+            <div class="bg-yellow-300 border-3 border-black px-4 py-1 rounded-xl shadow-[3px_3px_0px_#111] -rotate-2 mb-3">
+              <span class="font-comic-title text-2xl text-red-600">COMING SOON!</span>
+            </div>
+            <h3 id="gallery-fallback-title" class="font-comic-title text-3xl text-blue-800 mb-3">
+              Sample Page
+            </h3>
+            <p class="text-base sm:text-lg font-bold text-gray-800 bg-white border-3 border-black px-4 py-2 rounded-xl shadow-[3px_3px_0px_#111]">
+              Upload this image to:<br />
+              <code id="gallery-fallback-path" class="text-red-600 font-mono text-sm sm:text-base">img/sample_1.jpg</code>
+            </p>
+          </div>
+        </div>
+
+        <!-- Next Slide Button -->
+        <button
+          id="gallery-next"
+          type="button"
+          aria-label="Next image"
+          class="comic-btn shrink-0 bg-sky-400 hover:bg-sky-300 text-gray-900 font-comic-title text-xl sm:text-3xl w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center cursor-pointer"
+        >
+          ▶
+        </button>
+      </div>
+
+      <!-- Slide Dot Indicators -->
+      <div id="gallery-dots" class="flex items-center justify-center gap-3 mt-4"></div>
+    </div>
+  </div>
+
+
+  <!-- MODAL 2: Pre-Order Reservation Modal (Unified 4-Field Form & Darker Gray Background) -->
+  <div
+    id="preorder-modal"
+    class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <div class="comic-box bg-slate-300 max-w-md w-full p-6 sm:p-7 relative max-h-[92vh] overflow-y-auto">
+      <button
+        id="preorder-close"
+        type="button"
+        aria-label="Close pre-order modal"
+        class="comic-btn absolute top-3 right-3 bg-red-500 text-white font-comic-title text-xl w-10 h-10 rounded-full flex items-center justify-center cursor-pointer"
+      >
+        ✕
+      </button>
+
+      <!-- Form View -->
+      <div id="preorder-form-view">
+        <div class="inline-block bg-yellow-300 border-2 border-black px-3 py-0.5 rounded-full font-comic-title text-base mb-2">
+          ISSUE #1 RESERVATION
+        </div>
+        <h3 class="font-comic-title text-3xl text-gray-900 mb-2 pr-8">
+          Pre-Order BlankFace &amp; the Bionic Burrito!
+        </h3>
+        <p class="text-base text-gray-800 mb-4">
+          Reserve your copy today and we'll let you know as soon as the ink dries!
+        </p>
+
+        <form id="preorder-form" class="space-y-3">
+          <div>
+            <label for="po-name" class="block font-bold text-base text-gray-900 mb-1">Your Name</label>
+            <input
+              type="text"
+              id="po-name"
+              required
+              placeholder="Super Reader Name"
+              class="w-full px-3.5 py-2 rounded-xl border-3 border-black bg-white text-lg focus:outline-none focus:ring-4 focus:ring-yellow-300"
+            />
+          </div>
+          <div>
+            <label for="po-email" class="block font-bold text-base text-gray-900 mb-1">Parent or Reader Email</label>
+            <input
+              type="email"
+              id="po-email"
+              required
+              placeholder="reader@example.com"
+              class="w-full px-3.5 py-2 rounded-xl border-3 border-black bg-white text-lg focus:outline-none focus:ring-4 focus:ring-yellow-300"
+            />
+          </div>
+          <div>
+            <label for="po-copies" class="block font-bold text-base text-gray-900 mb-1">
+              Pre-Order Issue #1? / Number of Copies
+            </label>
+            <select
+              id="po-copies"
+              class="w-full px-3.5 py-2 rounded-xl border-3 border-black bg-white text-lg focus:outline-none focus:ring-4 focus:ring-yellow-300"
+            >
+              <option value="0 - No order yet (still thinking / just saying hi!)">
+                0 - No order yet (still thinking / just saying hi!)
+              </option>
+              <option value="1 Copy" selected>1 Copy</option>
+              <option value="2 Copies">2 Copies</option>
+              <option value="3 Copies">3 Copies</option>
+              <option value="4+ Copies">4+ Copies</option>
+            </select>
+          </div>
+          <div>
+            <label for="po-message" class="block font-bold text-base text-gray-900 mb-1">
+              Message / Fan Mail / Notes
+            </label>
+            <textarea
+              id="po-message"
+              rows="3"
+              placeholder="Optional note or message for the creators..."
+              class="w-full px-3.5 py-2 rounded-xl border-3 border-black bg-white text-lg focus:outline-none focus:ring-4 focus:ring-yellow-300"
+            ></textarea>
+          </div>
+          <button
+            type="submit"
+            class="comic-btn w-full mt-2 bg-lime-400 hover:bg-lime-300 text-gray-900 font-comic-title text-2xl py-2.5 rounded-full cursor-pointer"
+          >
+            🎉 Reserve My Copy!
+          </button>
+        </form>
+      </div>
+
+      <!-- Celebration View -->
+      <div id="preorder-success-view" class="hidden text-center py-4">
+        <div class="action-burst inline-block bg-yellow-300 border-4 border-black px-5 py-2 rounded-2xl shadow-[5px_5px_0px_#111] mb-4">
+          <span class="font-comic-title text-3xl sm:text-4xl text-red-600">
+            AWESOME! YOU'RE ON THE LIST!
+          </span>
+        </div>
+        <p id="preorder-summary" class="text-xl font-bold text-gray-900 mb-5">
+          Thanks! Your copy of BlankFace and the Bionic Burrito is reserved!
+        </p>
+        <button
+          id="preorder-done-btn"
+          type="button"
+          class="comic-btn bg-sky-400 hover:bg-sky-300 text-gray-900 font-comic-title text-2xl px-8 py-2 rounded-full cursor-pointer"
+        >
+          Back to Comic HQ!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Interactive JavaScript -->
+  <script>
+    /* ============================================================
+       0. SINGLE GOOGLE FORM CONFIGURATION (Shared by Both Forms)
+       ============================================================ */
+    const GOOGLE_FORM_CONFIG = {
+      formActionUrl: 'https://docs.google.com/forms/d/e/1FAIpQLSfmNpxis-sWbHYR-5ZxRpFmm2LVM8ZWZmB67HrQBlnFi5L_sg/formResponse',
+      fields: {
+        name: 'entry.284567034',     // Field 1: Your Name
+        email: 'entry.614337259',    // Field 2: Parent or Reader Email
+        copies: 'entry.523046625',   // Field 3: Pre-Order Issue #1? / Number of Copies
+        message: 'entry.1003499295'  // Field 4: Message / Fan Mail / Notes
+      }
+    };
+
+    async function submitToGoogleForm({ name, email, copies, message }) {
+      if (!GOOGLE_FORM_CONFIG.formActionUrl) {
+        return { submitted: false, demo: true };
+      }
+
+      // Use URLSearchParams (application/x-www-form-urlencoded) for reliable Google Forms submission
+      const params = new URLSearchParams();
+      params.append(GOOGLE_FORM_CONFIG.fields.name, name);
+      params.append(GOOGLE_FORM_CONFIG.fields.email, email);
+      params.append(GOOGLE_FORM_CONFIG.fields.copies, copies);
+      params.append(GOOGLE_FORM_CONFIG.fields.message, message || '');
+
+      try {
+        await fetch(GOOGLE_FORM_CONFIG.formActionUrl, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded'
+          },
+          body: params.toString()
+        });
+        return { submitted: true, demo: false };
+      } catch (err) {
+        console.error('Google Form submission error:', err);
+        return { submitted: false, error: true };
+      }
+    }
+
+    /* ============================================================
+       1. EXTERNAL MARKDOWN QUOTES LOADER (quotes.md + Fallback)
+       ============================================================ */
+    const fallbackQuotes = [
+      "Check out the Pre-order button to reserve Issue #1!",
+      "Hey! Don't spin me too fast, I'll get dizzy!",
+      "Hey dude! I'm a cube. You can see right through my jokes!",
+      "Click the book cover to peek at sample pages!",
+      "Our team is cooking up Issue #1! Stay tuned."
+    ];
+
+    let BlankFaceQuotes = [...fallbackQuotes];
+    let currentQuoteIndex = 0;
+
+    const speechEl = document.getElementById('BlankFace-speech');
+    const speechBubbleBox = document.getElementById('speech-bubble-box');
+    const talkBtn = document.getElementById('talk-btn');
+
+    // Load quotes from external quotes.md file on page load
+    async function loadQuotesFromMarkdown() {
+      try {
+        const response = await fetch('quotes.md', { cache: 'no-store' });
+        if (!response.ok) throw new Error('quotes.md not found');
+        const text = await response.text();
+        const parsedLines = text
+          .split(/\r?\n/)
+          .map(line => line.trim())
+          .filter(line => line.length > 0 && !line.startsWith('<!--'))
+          .map(line => line.replace(/^([-*#]+\s*)+/, '').trim())
+          .filter(line => line.length > 0);
+
+        if (parsedLines.length > 0) {
+          BlankFaceQuotes = parsedLines;
+          currentQuoteIndex = 0;
+          speechEl.textContent = BlankFaceQuotes[0];
+        }
+      } catch (err) {
+        // Gracefully use built-in fallback quotes if quotes.md isn't present
+        BlankFaceQuotes = [...fallbackQuotes];
+        speechEl.textContent = BlankFaceQuotes[0];
+      }
+    }
+
+    /* ============================================================
+       2. THREE.JS INTERACTIVE 3D TRANSLUCENT BlankFace CUBE
+       ============================================================ */
+    let BlankFaceGroup = null;
+    let jumpVelocity = 0;
+    let jumpOffset = 0;
+    let wiggleTime = 0;
+
+    function initBlankFace3D() {
+      const container = document.getElementById('BlankFace-3d-container');
+      if (!container || typeof THREE === 'undefined') return;
+
+      const scene = new THREE.Scene();
+
+      const camera = new THREE.PerspectiveCamera(
+        38,
+        container.clientWidth / container.clientHeight,
+        0.1,
+        100
+      );
+      camera.position.set(0, 0.15, 5.4);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      container.appendChild(renderer.domElement);
+
+      // Soft bright comic lighting
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+      scene.add(ambientLight);
+
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.65);
+      dirLight.position.set(4, 6, 5);
+      scene.add(dirLight);
+
+      // Root group for BlankFace
+      BlankFaceGroup = new THREE.Group();
+      scene.add(BlankFaceGroup);
+
+      // --- Translucent Glass-Like Cube Body ---
+      const cubeSize = 1.65;
+      const half = cubeSize / 2;
+      const cubeGeo = new THREE.BoxGeometry(cubeSize, cubeSize, cubeSize);
+      const cubeMat = new THREE.MeshPhysicalMaterial({
+        color: 0xe0f7ff,
+        transparent: true,
+        opacity: 0.26,
+        roughness: 0.14,
+        metalness: 0.05,
+        depthWrite: false,
+        side: THREE.DoubleSide
+      });
+      const cubeMesh = new THREE.Mesh(cubeGeo, cubeMat);
+      BlankFaceGroup.add(cubeMesh);
+
+      // --- SketchUp-Style "Sketchy Edges" Helper ---
+      // Deterministic pseudo-random generator so the hand-drawn wobble looks consistent
+      let seed = 42;
+      function nextRand() {
+        seed = (seed * 1664525 + 1013904223) % 4294967296;
+        return (seed / 4294967296) - 0.5;
+      }
+
+      // Renders a single edge as multiple slightly jittered ink strokes with corner overshoots
+      function createSketchyEdge(p1, p2, options = {}) {
+        const {
+          strokes = 3,
+          overshoot = 0.09,
+          jitter = 0.022,
+          segments = 6,
+          baseRadius = 0.018
+        } = options;
+
+        const group = new THREE.Group();
+        const dir = new THREE.Vector3().subVectors(p2, p1);
+        const len = dir.length();
+        const unitDir = dir.clone().normalize();
+
+        for (let s = 0; s < strokes; s++) {
+          const pts = [];
+          const extStart = overshoot * (0.55 + Math.abs(nextRand()) * 0.9);
+          const extEnd = overshoot * (0.55 + Math.abs(nextRand()) * 0.9);
+          const startPt = p1.clone().addScaledVector(unitDir, -extStart);
+          const endPt = p2.clone().addScaledVector(unitDir, extEnd);
+
+          for (let i = 0; i <= segments; i++) {
+            const t = i / segments;
+            const pt = new THREE.Vector3().lerpVectors(startPt, endPt, t);
+            // Subtle hand-drawn wobble along the stroke
+            const jScale = jitter * (0.6 + (s * 0.35));
+            pt.x += nextRand() * jScale;
+            pt.y += nextRand() * jScale;
+            pt.z += nextRand() * jScale;
+            pts.push(pt);
+          }
+
+          if (s === 0 && baseRadius > 0) {
+            // Primary bold hand-inked stroke using a thin curved TubeGeometry
+            const curve = new THREE.CatmullRomCurve3(pts);
+            const tubeGeo = new THREE.TubeGeometry(curve, segments * 2, baseRadius, 6, false);
+            const tubeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+            group.add(new THREE.Mesh(tubeGeo, tubeMat));
+          } else {
+            // Secondary sketchy pencil/ink over-strokes with varied darkness
+            const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
+            const lineMat = new THREE.LineBasicMaterial({
+              color: s === 1 ? 0x1a1a1a : 0x333333,
+              transparent: true,
+              opacity: s === 1 ? 0.85 : 0.55
+            });
+            group.add(new THREE.Line(lineGeo, lineMat));
+          }
+        }
+        return group;
+      }
+
+      // Build all 12 edges of the cube with SketchUp-style sketchy overshoots
+      const corners = [
+        new THREE.Vector3(-half, -half, -half),
+        new THREE.Vector3( half, -half, -half),
+        new THREE.Vector3( half,  half, -half),
+        new THREE.Vector3(-half,  half, -half),
+        new THREE.Vector3(-half, -half,  half),
+        new THREE.Vector3( half, -half,  half),
+        new THREE.Vector3( half,  half,  half),
+        new THREE.Vector3(-half,  half,  half)
+      ];
+      const edgePairs = [
+        [0, 1], [1, 2], [2, 3], [3, 0], // Back face
+        [4, 5], [5, 6], [6, 7], [7, 4], // Front face
+        [0, 4], [1, 5], [2, 6], [3, 7]  // Connecting depth edges
+      ];
+      edgePairs.forEach(([a, b]) => {
+        BlankFaceGroup.add(
+          createSketchyEdge(corners[a], corners[b], {
+            strokes: 3,
+            overshoot: 0.11,
+            jitter: 0.026,
+            segments: 6,
+            baseRadius: 0.022
+          })
+        );
+      });
+
+      // --- Signature Sketchy Face on Front (+Z face) ---
+      const zFront = half + 0.025;
+      const faceOpts = { strokes: 3, overshoot: 0.03, jitter: 0.014, segments: 5, baseRadius: 0.036 };
+
+      // Two vertical line eyes
+      BlankFaceGroup.add(
+        createSketchyEdge(new THREE.Vector3(-0.24, 0.34, zFront), new THREE.Vector3(-0.24, 0.04, zFront), faceOpts)
+      );
+      BlankFaceGroup.add(
+        createSketchyEdge(new THREE.Vector3(0.24, 0.34, zFront), new THREE.Vector3(0.24, 0.04, zFront), faceOpts)
+      );
+
+      // Wide squared-off U-shaped smile
+      BlankFaceGroup.add(
+        createSketchyEdge(new THREE.Vector3(-0.42, -0.14, zFront), new THREE.Vector3(-0.42, -0.38, zFront), faceOpts)
+      );
+      BlankFaceGroup.add(
+        createSketchyEdge(new THREE.Vector3(-0.42, -0.38, zFront), new THREE.Vector3(0.42, -0.38, zFront), faceOpts)
+      );
+      BlankFaceGroup.add(
+        createSketchyEdge(new THREE.Vector3(0.42, -0.38, zFront), new THREE.Vector3(0.42, -0.14, zFront), faceOpts)
+      );
+
+      // --- Expressive Sketchy 3D Stick Arms + Tiny Fingers ---
+      const limbOpts = { strokes: 2, overshoot: 0.03, jitter: 0.018, segments: 5, baseRadius: 0.036 };
+      const fingerOpts = { strokes: 2, overshoot: 0.02, jitter: 0.012, segments: 3, baseRadius: 0.024 };
+
+      // Left arm (raised/waving)
+      const leftShoulder = new THREE.Vector3(-half, 0.02, 0);
+      const leftHand = new THREE.Vector3(-half - 0.62, 0.42, 0.08);
+      BlankFaceGroup.add(createSketchyEdge(leftShoulder, leftHand, limbOpts));
+      BlankFaceGroup.add(createSketchyEdge(leftHand, new THREE.Vector3(leftHand.x - 0.16, leftHand.y + 0.14, 0.08), fingerOpts));
+      BlankFaceGroup.add(createSketchyEdge(leftHand, new THREE.Vector3(leftHand.x - 0.04, leftHand.y + 0.2, 0.08), fingerOpts));
+      BlankFaceGroup.add(createSketchyEdge(leftHand, new THREE.Vector3(leftHand.x - 0.2, leftHand.y - 0.02, 0.08), fingerOpts));
+
+      // Right arm (raised/waving)
+      const rightShoulder = new THREE.Vector3(half, 0.02, 0);
+      const rightHand = new THREE.Vector3(half + 0.62, 0.42, 0.08);
+      BlankFaceGroup.add(createSketchyEdge(rightShoulder, rightHand, limbOpts));
+      BlankFaceGroup.add(createSketchyEdge(rightHand, new THREE.Vector3(rightHand.x + 0.16, rightHand.y + 0.14, 0.08), fingerOpts));
+      BlankFaceGroup.add(createSketchyEdge(rightHand, new THREE.Vector3(rightHand.x + 0.04, rightHand.y + 0.2, 0.08), fingerOpts));
+      BlankFaceGroup.add(createSketchyEdge(rightHand, new THREE.Vector3(rightHand.x + 0.2, rightHand.y - 0.02, 0.08), fingerOpts));
+
+      // --- Two Sketchy 3D Stick Legs + Little Feet ---
+      // Left leg
+      const leftHip = new THREE.Vector3(-0.34, -half, 0);
+      const leftAnkle = new THREE.Vector3(-0.34, -half - 0.62, 0);
+      BlankFaceGroup.add(createSketchyEdge(leftHip, leftAnkle, limbOpts));
+      BlankFaceGroup.add(createSketchyEdge(leftAnkle, new THREE.Vector3(-0.48, -half - 0.66, 0.18), limbOpts));
+
+      // Right leg
+      const rightHip = new THREE.Vector3(0.34, -half, 0);
+      const rightAnkle = new THREE.Vector3(0.34, -half - 0.62, 0);
+      BlankFaceGroup.add(createSketchyEdge(rightHip, rightAnkle, limbOpts));
+      BlankFaceGroup.add(createSketchyEdge(rightAnkle, new THREE.Vector3(0.48, -half - 0.66, 0.18), limbOpts));
+
+      // Initial friendly 3/4 angle so the translucent 3D cube depth is immediately clear
+      BlankFaceGroup.rotation.y = -0.35;
+      BlankFaceGroup.rotation.x = 0.18;
+
+      // --- Click & Touch Drag-to-Spin Controls with Smooth Inertia ---
+      let isDragging = false;
+      let prevX = 0;
+      let prevY = 0;
+      let rotVelX = 0;
+      let rotVelY = 0;
+
+      function startDrag(clientX, clientY) {
+        isDragging = true;
+        prevX = clientX;
+        prevY = clientY;
+      }
+
+      function moveDrag(clientX, clientY) {
+        if (!isDragging) return;
+        const dx = clientX - prevX;
+        const dy = clientY - prevY;
+        rotVelY = dx * 0.012;
+        rotVelX = dy * 0.012;
+        BlankFaceGroup.rotation.y += rotVelY;
+        BlankFaceGroup.rotation.x += rotVelX;
+        prevX = clientX;
+        prevY = clientY;
+      }
+
+      function endDrag() {
+        isDragging = false;
+      }
+
+      const domEl = renderer.domElement;
+      domEl.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endDrag);
+
+      domEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          startDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchmove', (e) => {
+        if (isDragging && e.touches.length === 1) {
+          moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      window.addEventListener('touchend', endDrag);
+
+      // Responsive Resize
+      window.addEventListener('resize', () => {
+        if (!container.clientWidth || !container.clientHeight) return;
+        camera.aspect = container.clientWidth / container.clientHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(container.clientWidth, container.clientHeight);
+      });
+
+      // Animation Loop
+      const clock = new THREE.Clock();
+      function animate() {
+        requestAnimationFrame(animate);
+        const t = clock.getElapsedTime();
+
+        if (!isDragging) {
+          // Smooth inertia damping
+          BlankFaceGroup.rotation.y += rotVelY;
+          BlankFaceGroup.rotation.x += rotVelX;
+          rotVelY *= 0.92;
+          rotVelX *= 0.92;
+
+          // Subtle idle gentle sway
+          BlankFaceGroup.rotation.y += Math.sin(t * 1.1) * 0.0018;
+        }
+
+        // Jump & wiggle animation when "TALK TO BlankFace!" is clicked
+        if (jumpVelocity !== 0 || jumpOffset > 0) {
+          jumpOffset += jumpVelocity;
+          jumpVelocity -= 0.016;
+          if (jumpOffset <= 0) {
+            jumpOffset = 0;
+            jumpVelocity = 0;
+          }
+        }
+
+        if (wiggleTime > 0) {
+          wiggleTime -= 0.05;
+          BlankFaceGroup.rotation.z = Math.sin(wiggleTime * 18) * 0.12 * Math.max(wiggleTime, 0);
+        } else {
+          BlankFaceGroup.rotation.z = 0;
+        }
+
+        // Gentle idle bobbing + jump offset
+        BlankFaceGroup.position.y = Math.sin(t * 2.2) * 0.08 + jumpOffset + 0.1;
+
+        renderer.render(scene, camera);
+      }
+
+      animate();
+    }
+
+    // Trigger next quote + bubble pop + 3D jump/wiggle
+    talkBtn.addEventListener('click', () => {
+      currentQuoteIndex = (currentQuoteIndex + 1) % BlankFaceQuotes.length;
+      speechEl.textContent = BlankFaceQuotes[currentQuoteIndex];
+
+      speechBubbleBox.classList.remove('bubble-pop');
+      void speechBubbleBox.offsetWidth;
+      speechBubbleBox.classList.add('bubble-pop');
+
+      jumpVelocity = 0.16;
+      wiggleTime = 1.0;
+    });
+
+    /* ============================================================
+       3. BOOK COVER FALLBACK & 3-SLIDE LIGHTBOX IMAGE GALLERY
+       ============================================================ */
+    const mainCoverImg = document.getElementById('main-cover-img');
+    const coverFallback = document.getElementById('cover-fallback');
+
+    mainCoverImg.addEventListener('error', () => {
+      mainCoverImg.classList.add('hidden');
+      coverFallback.classList.remove('hidden');
+      coverFallback.classList.add('flex');
+    });
+
+    const gallerySlides = [
+      { src: 'img/cover.jpg', title: 'Book Cover: BlankFace and the Bionic Burrito' },
+      { src: 'img/sample_1.jpg', title: 'Sample Page 1' },
+      { src: 'img/sample_2.jpg', title: 'Sample Page 2' }
+    ];
+
+    let galleryIndex = 0;
+    const coverTrigger = document.getElementById('cover-trigger');
+    const lightboxModal = document.getElementById('lightbox-modal');
+    const lightboxClose = document.getElementById('lightbox-close');
+    const galleryImg = document.getElementById('gallery-img');
+    const galleryFallback = document.getElementById('gallery-fallback');
+    const galleryFallbackTitle = document.getElementById('gallery-fallback-title');
+    const galleryFallbackPath = document.getElementById('gallery-fallback-path');
+    const galleryCaption = document.getElementById('gallery-caption');
+    const galleryCounter = document.getElementById('gallery-counter');
+    const galleryPrev = document.getElementById('gallery-prev');
+    const galleryNext = document.getElementById('gallery-next');
+    const galleryDots = document.getElementById('gallery-dots');
+
+    function renderGalleryDots() {
+      galleryDots.innerHTML = '';
+      gallerySlides.forEach((slide, idx) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.setAttribute('aria-label', `Go to slide ${idx + 1}`);
+        dot.className = `w-4 h-4 rounded-full border-2 border-black cursor-pointer transition-transform ${
+          idx === galleryIndex ? 'bg-yellow-300 scale-125' : 'bg-white/80 hover:bg-sky-200'
+        }`;
+        dot.addEventListener('click', () => {
+          galleryIndex = idx;
+          updateGallerySlide();
+        });
+        galleryDots.appendChild(dot);
+      });
+    }
+
+    function updateGallerySlide() {
+      const slide = gallerySlides[galleryIndex];
+      galleryCaption.textContent = slide.title;
+      galleryCounter.textContent = `${galleryIndex + 1} / ${gallerySlides.length}`;
+
+      // Reset image vs fallback state before loading
+      galleryFallback.classList.add('hidden');
+      galleryFallback.classList.remove('flex');
+      galleryImg.classList.remove('hidden');
+
+      galleryImg.src = slide.src;
+      galleryImg.alt = slide.title;
+      galleryFallbackTitle.textContent = slide.title;
+      galleryFallbackPath.textContent = slide.src;
+
+      renderGalleryDots();
+    }
+
+    galleryImg.addEventListener('error', () => {
+      galleryImg.classList.add('hidden');
+      galleryFallback.classList.remove('hidden');
+      galleryFallback.classList.add('flex');
+    });
+
+    function openLightbox() {
+      galleryIndex = 0;
+      updateGallerySlide();
+      lightboxModal.classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      lightboxModal.classList.add('hidden');
+    }
+
+    function showPrevSlide() {
+      galleryIndex = (galleryIndex - 1 + gallerySlides.length) % gallerySlides.length;
+      updateGallerySlide();
+    }
+
+    function showNextSlide() {
+      galleryIndex = (galleryIndex + 1) % gallerySlides.length;
+      updateGallerySlide();
+    }
+
+    coverTrigger.addEventListener('click', openLightbox);
+    coverTrigger.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openLightbox();
+      }
+    });
+    lightboxClose.addEventListener('click', closeLightbox);
+    galleryPrev.addEventListener('click', showPrevSlide);
+    galleryNext.addEventListener('click', showNextSlide);
+    lightboxModal.addEventListener('click', (e) => {
+      if (e.target === lightboxModal) closeLightbox();
+    });
+
+    // Keyboard navigation for gallery (Left / Right / Escape)
+    window.addEventListener('keydown', (e) => {
+      if (lightboxModal.classList.contains('hidden')) return;
+      if (e.key === 'ArrowLeft') showPrevSlide();
+      if (e.key === 'ArrowRight') showNextSlide();
+      if (e.key === 'Escape') closeLightbox();
+    });
+
+    /* ============================================================
+       4. PRE-ORDER MODAL & CELEBRATION
+       ============================================================ */
+    const preorderOpenBtn = document.getElementById('preorder-open-btn');
+    const preorderModal = document.getElementById('preorder-modal');
+    const preorderClose = document.getElementById('preorder-close');
+    const preorderFormView = document.getElementById('preorder-form-view');
+    const preorderSuccessView = document.getElementById('preorder-success-view');
+    const preorderForm = document.getElementById('preorder-form');
+    const preorderSummary = document.getElementById('preorder-summary');
+    const preorderDoneBtn = document.getElementById('preorder-done-btn');
+
+    function openPreorderModal() {
+      preorderFormView.classList.remove('hidden');
+      preorderSuccessView.classList.add('hidden');
+      preorderModal.classList.remove('hidden');
+    }
+
+    function closePreorderModal() {
+      preorderModal.classList.add('hidden');
+    }
+
+    preorderOpenBtn.addEventListener('click', openPreorderModal);
+    preorderClose.addEventListener('click', closePreorderModal);
+    preorderDoneBtn.addEventListener('click', closePreorderModal);
+    preorderModal.addEventListener('click', (e) => {
+      if (e.target === preorderModal) closePreorderModal();
+    });
+
+    preorderForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('po-name').value.trim();
+      const email = document.getElementById('po-email').value.trim();
+      const copies = document.getElementById('po-copies').value;
+      const message = document.getElementById('po-message').value.trim();
+
+      await submitToGoogleForm({ name, email, copies, message });
+
+      if (copies.startsWith('0')) {
+        preorderSummary.textContent = `Thanks, ${name}! We got your note and will keep you posted on "BlankFace and the Bionic Burrito"!`;
+      } else {
+        preorderSummary.textContent = `Thanks, ${name}! We reserved ${copies} of "BlankFace and the Bionic Burrito" just for you!`;
+      }
+      preorderFormView.classList.add('hidden');
+      preorderSuccessView.classList.remove('hidden');
+      preorderForm.reset();
+    });
+
+    /* ============================================================
+       5. UNIFIED CONTACT / FAN MAIL FORM
+       ============================================================ */
+    const fanmailForm = document.getElementById('fanmail-form');
+    const fanmailSuccess = document.getElementById('fanmail-success');
+
+    fanmailForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('fan-name').value.trim();
+      const email = document.getElementById('fan-email').value.trim();
+      const copies = document.getElementById('fan-copies').value;
+      const message = document.getElementById('fan-message').value.trim();
+
+      await submitToGoogleForm({ name, email, copies, message });
+
+      if (copies.startsWith('0')) {
+        fanmailSuccess.textContent = `🎉 WHOOSH! Thanks, ${name}! Your message has been zoomed over to the BlankFace Comics team!`;
+      } else {
+        fanmailSuccess.textContent = `🎉 WHOOSH! Thanks, ${name}! Your message and reservation for ${copies} have been zoomed over to BlankFace Comics!`;
+      }
+      fanmailSuccess.classList.remove('hidden');
+      fanmailForm.reset();
+    });
+
+    /* ============================================================
+       6. INITIALIZE ON WINDOW LOAD
+       ============================================================ */
+    window.addEventListener('load', () => {
+      loadQuotesFromMarkdown();
+      initBlankFace3D();
+    });
+  </script>
+</body>
+</html>

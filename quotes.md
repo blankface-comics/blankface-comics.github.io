@@ -1,0 +1,5 @@
+- Check out the Pre-order button to reserve Issue #1!
+- Hey! Don't spin me too fast, I'll get dizzy!
+- Hey dude! What's up. Scroll down to learn more about us.
+- Click the book cover to peek at sample pages!
+- Our team is cooking up Issue #1! Stay tuned!
